@@ -1,6 +1,5 @@
 export const transitions = {
   received: ["inspecting"],
-  received: ["inspecting"],
   inspecting: ["waiting_approval", "repairing"],
   waiting_approval: ["repairing"],
   repairing: ["waiting_approval", "ready"],
