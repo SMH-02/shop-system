@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { calculateInvoice } from "@/services/invoice";
+import styles from "./sales.module.css";
 
 const products = [
   { productId: 1, name: "تلفون", price: 1000, stock: 3 },
@@ -22,7 +23,7 @@ export default function SalesPage() {
   }
 
   return (
-    <main dir="rtl" style={{ padding: 24 }}>
+    <main dir="rtl" className={styles.page}>
       <h1>فاتورة جديدة</h1>
       {products.map((p) => (
         <p key={p.productId}>
