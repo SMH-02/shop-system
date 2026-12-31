@@ -1,5 +1,8 @@
 export function calculateInvoice(items, discount = 0) {
   if (items.length === 0) throw new Error("الفاتورة فارغة");
+  if (new Set(items.map((i) => i.productId)).size !== items.length) {
+    throw new Error("المنتج مكرر في الفاتورة");
+  }
 
   const lines = items.map(({ productId, name, price, quantity, stock }) => {
     if (!Number.isInteger(quantity) || quantity <= 0) throw new Error(`كمية غير صحيحة: ${name}`);
