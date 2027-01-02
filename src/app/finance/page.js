@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { summarize } from "@/services/finance";
 import styles from "./finance.module.css";
 import { queryList } from "@/services/listTools";
@@ -13,13 +13,19 @@ export default function FinancePage() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState({ search: "", direction: "all", sort: "newest", page: 1 });
   const change = (values) => setQuery({ ...query, page: 1, ...values });
-  function add(e) {
+  const load = () => fetch("/api/finance").then((r) => r.json()).then(setList);
+  useEffect(() => { load(); }, []);
+  async function add(e) {
     e.preventDefault();
-    if (!(Number(amount) > 0) || !note.trim()) return setError("اكتب مبلغاً موجباً والسبب");
-    setList([...list, { id: Date.now(), amount: Number(amount), direction, note }]);
+    const response = await fetch("/api/finance", {
+      method: "POST",
+      body: JSON.stringify({ amount: Number(amount), direction, note }),
+    });
+    if (!response.ok) return setError((await response.json()).message);
     setAmount("");
     setNote("");
     setError("");
+    load();
   }
 
   const { totalIn, totalOut, balance } = summarize(list, user);
