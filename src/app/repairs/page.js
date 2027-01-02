@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { changeStatus, transitions } from "@/services/repairStatus";
+import { useEffect, useState } from "react";
+import { transitions } from "@/services/repairStatus";
 import styles from "./repairs.module.css";
 
 const labels = {
@@ -11,7 +11,6 @@ const labels = {
   ready: "جاهز",
   delivered: "مسلَّم",
 };
-const user = { role: "staff" }; // مؤقت لحد تسجيل الدخول
 
 export default function RepairsPage() {
   const [repairs, setRepairs] = useState([]);
@@ -19,18 +18,25 @@ export default function RepairsPage() {
   const [device, setDevice] = useState("");
   const [error, setError] = useState("");
 
-  function addRepair(e) {
-    e.preventDefault();
-    if (!customer.trim() || !device.trim()) return setError("اكتب اسم الزبون والجهاز");
-    setRepairs([...repairs, { id: Date.now(), customer, device, status: "received" }]);
-    setCustomer("");
-    setDevice("");
-    setError("");
+    const load = () => fetch("/api/repairs").then((r) => r.json()).then(setRepairs);
+  useEffect(() => { load(); }, []);
+
+  async function send(method, body) {
+    const response = await fetch("/api/repairs", { method, body: JSON.stringify(body) });
+    setError(response.ok ? "" : (await response.json()).message);
+    if (response.ok) load();
+    return response.ok;
   }
 
-  function move(id, status) {
-    setRepairs(repairs.map((r) => (r.id === id ? changeStatus(r, status, user) : r)));
+  async function addRepair(e) {
+    e.preventDefault();
+    if (await send("POST", { customer, device })) {
+      setCustomer("");
+      setDevice("");
+    }
   }
+
+  const move = (id, status) => send("PATCH", { id, status });
 
   return (
     <main dir="rtl" className={styles.page}>
