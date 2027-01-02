@@ -1,15 +1,26 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { calculateInvoice } from "@/services/invoice";
 import styles from "./sales.module.css";
 
-const products = [
-  { productId: 1, name: "تلفون", price: 1000, stock: 3 },
-  { productId: 2, name: "سماعة", price: 50, stock: 10 },
-];
 
 export default function SalesPage() {
   const [quantities, setQuantities] = useState({});
+    const [products, setProducts] = useState([]);
+  const [result, setResult] = useState("");
+
+  const load = () => fetch("/api/products").then((r) => r.json()).then(setProducts);
+  useEffect(() => { load(); }, []);
+
+  async function sell() {
+    const response = await fetch("/api/sales", {
+      method: "POST",
+      body: JSON.stringify({ items: items.map(({ productId, quantity }) => ({ productId, quantity })) }),
+    });
+    const data = await response.json();
+    setResult(response.ok ? `تم البيع، فاتورة رقم ${data.invoiceId}` : data.message);
+    if (response.ok) load();
+  }
 
   const items = products
     .map((p) => ({ ...p, quantity: quantities[p.productId] || 0 }))
@@ -40,6 +51,8 @@ export default function SalesPage() {
         </p>
       ))}
       <h2>{message}</h2>
+            <button onClick={sell}>إتمام البيع</button>
+      <p>{result}</p>
     </main>
   );
 }
